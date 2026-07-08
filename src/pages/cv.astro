@@ -1,0 +1,57 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="CV" description="Compact CV for Jakob Friedrich.">
+  <section class="article-header">
+    <p class="eyebrow">CV</p>
+    <h1>Compact profile.</h1>
+    <p class="intro">
+      Software engineer focused on developer tools, AI-assisted workflows, and
+      maintainable web systems.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="experience-title">
+    <div class="section-heading">
+      <p class="eyebrow">Experience</p>
+      <h2 id="experience-title">Selected work areas</h2>
+    </div>
+    <ol class="entry-list">
+      <li>
+        <div class="entry-row">
+          <span>
+            <strong>Product and platform engineering</strong>
+            <small
+              >Building user-facing systems with clear operational boundaries.</small
+            >
+          </span>
+          <time>Recent</time>
+        </div>
+      </li>
+      <li>
+        <div class="entry-row">
+          <span>
+            <strong>Developer tooling</strong>
+            <small
+              >Local workflows, automation, review loops, and integration glue.</small
+            >
+          </span>
+          <time>Ongoing</time>
+        </div>
+      </li>
+      <li>
+        <div class="entry-row">
+          <span>
+            <strong>AI-assisted software work</strong>
+            <small
+              >Practical interfaces for agents, coding tools, and knowledge
+              workflows.</small
+            >
+          </span>
+          <time>Ongoing</time>
+        </div>
+      </li>
+    </ol>
+  </section>
+</BaseLayout>

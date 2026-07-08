@@ -1,17 +1,25 @@
-# Personal Website
+# Jakob Friedrich Personal Website
 
-Initial static scaffold for a personal website.
+Static personal website built with Astro, TypeScript, MDX, and Bun.
 
-## Local Preview
+## Commands
 
-Open `index.html` directly in a browser, or serve the folder with any static server:
-
-```bash
-python3 -m http.server 8080
+```sh
+bun install
+bun run dev
+bun run ci
 ```
+
+## Environment
+
+- `SITE_URL`: canonical origin used for sitemap and RSS. Defaults to `https://jakobtfr.github.io`.
+- `BASE_PATH`: optional deploy subpath. Defaults to `/personal-website` for GitHub Pages project hosting.
+- `PUBLIC_CONTACT_API_URL`: optional contact API endpoint. If omitted, the contact form falls back to `mailto:`.
 
 ## Structure
 
-- `index.html` - page content and semantic layout
-- `styles.css` - responsive visual system
-- `script.js` - small progressive enhancements
+- `src/content/posts`: MDX posts
+- `src/content/projects`: MDX projects
+- `src/pages`: static routes
+- `src/components`: small Astro components
+- `.github/workflows`: CI, CodeQL, and dependency review

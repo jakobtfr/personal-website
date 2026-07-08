@@ -1,0 +1,16 @@
+---
+title: "Agent interfaces should leave a trail"
+description: "A short note on making AI-assisted workflows reviewable instead of opaque."
+date: 2026-07-02
+tags: ["agents", "tools", "interfaces"]
+---
+
+Automation becomes easier to trust when it leaves behind useful artifacts:
+commands run, files changed, tests attempted, and decisions made.
+
+That does not mean every tool needs a giant dashboard. It means the default
+surface should make review cheap. A good agent workflow produces a trail that a
+human can scan without replaying the whole session from memory.
+
+The principle is simple: if software takes action on your behalf, it should also
+make the action inspectable.

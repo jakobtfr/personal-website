@@ -1,0 +1,30 @@
+---
+import { isActivePath, sitePath } from "@/lib/paths";
+
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/posts/", label: "Posts" },
+  { href: "/projects/", label: "Projects" },
+  { href: "/about/", label: "About" },
+  { href: "/cv/", label: "CV" },
+  { href: "/search/", label: "Search" },
+];
+---
+
+<header class="site-header" aria-label="Primary navigation">
+  <a class="brand" href={sitePath("/")} aria-label="Jakob Friedrich home">
+    <span aria-hidden="true">JF</span>
+  </a>
+  <nav class="site-nav" aria-label="Site">
+    {
+      navItems.map((item) => (
+        <a
+          href={sitePath(item.href)}
+          data-active={isActivePath(Astro.url.pathname, item.href)}
+        >
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

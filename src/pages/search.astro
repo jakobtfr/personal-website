@@ -1,0 +1,55 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Search"
+  description="Search posts and projects on Jakob Friedrich's website."
+>
+  <section class="article-header">
+    <p class="eyebrow">Search</p>
+    <h1>Find notes and projects.</h1>
+    <p class="intro">
+      Search is powered by the static index generated at build time.
+    </p>
+  </section>
+  <section class="search-box" id="search"></section>
+</BaseLayout>
+
+<script>
+  const container = document.querySelector("#search");
+  const baseUrl = import.meta.env.BASE_URL || "/";
+  const assetBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+
+  function loadScript(src: string) {
+    return new Promise<void>((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.append(script);
+    });
+  }
+
+  async function mountSearch() {
+    try {
+      await loadScript(`${assetBase}pagefind/pagefind-ui.js`);
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = `${assetBase}pagefind/pagefind-ui.css`;
+      document.head.append(link);
+
+      const PagefindUI = window.PagefindUI;
+      if (!PagefindUI) {
+        throw new Error("Pagefind UI did not initialize");
+      }
+      new PagefindUI({ element: "#search", showSubResults: true });
+    } catch {
+      container?.replaceChildren(
+        "Search is available after a production build. Use the posts and projects pages in dev.",
+      );
+    }
+  }
+
+  mountSearch();
+</script>

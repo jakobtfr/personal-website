@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDate } from "@/lib/date";
+
+type Props =
+  | {
+      entry: CollectionEntry<"posts">;
+      kind: "post";
+    }
+  | {
+      entry: CollectionEntry<"projects">;
+      kind: "project";
+    };
+
+const { entry, kind } = Astro.props;
+const isPost = kind === "post";
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <article>
+    <header class="article-header">
+      <p class="eyebrow">{isPost ? "Writing" : entry.data.status}</p>
+      <h1>{entry.data.title}</h1>
+      <p class="intro">{entry.data.description}</p>
+      <div class="article-meta">
+        <time datetime={entry.data.date.toISOString()}
+          >{formatDate(entry.data.date)}</time
+        >
+        {
+          isPost
+            ? entry.data.tags.map((tag) => <span>{tag}</span>)
+            : entry.data.stack.map((item) => <span>{item}</span>)
+        }
+      </div>
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
