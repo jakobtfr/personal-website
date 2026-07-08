@@ -5,3 +5,8 @@ node_modules/
 .astro/
 dist/
 coverage/
+
+
+# Added by cargo
+
+/target

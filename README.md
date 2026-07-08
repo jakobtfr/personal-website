@@ -1,8 +1,7 @@
 # Jakob Friedrich Personal Website
 
-Static personal website built with Astro, TypeScript, MDX, Pagefind, and Bun.
-The intended long-term app shape is an Astro frontend with a minimal Rust
-backend for contact/API routes.
+Static personal website built with Astro, TypeScript, MDX, Pagefind, and Bun,
+plus a minimal Rust API for contact form submission.
 
 ## Commands
 
@@ -12,7 +11,18 @@ bun run dev
 bun run ci
 ```
 
+Run the backend locally:
+
+```sh
+cargo run -p personal-website-api
+```
+
+By default it listens on `127.0.0.1:3001` and uses the stub email provider.
+JSON request bodies are capped at 64 KiB.
+
 ## Environment
+
+Frontend:
 
 - `SITE_URL`: canonical origin used for sitemap and RSS. The current default is
   `https://jakobfriedrich.com`; override it for the production domain.
@@ -20,6 +30,21 @@ bun run ci
   `/`; set it only if the site is deployed under a subpath.
 - `PUBLIC_CONTACT_API_URL`: optional contact API endpoint. If omitted, the
   contact form falls back to `mailto:`.
+
+Backend:
+
+| Variable | Required | Default | Notes |
+| --- | --- | --- | --- |
+| `BIND_ADDR` | No | `127.0.0.1:3001` | Socket address for the API server. |
+| `ALLOWED_ORIGIN` | Production only | unset | Enables CORS for exactly one origin, for example `http://localhost:4321`. Production is detected when `APP_ENV`, `RUST_ENV`, `ENVIRONMENT`, or `NODE_ENV` is `production`. |
+| `EMAIL_PROVIDER` | No | `stub` | Supported values: `stub`, `resend`. |
+| `CONTACT_TO_EMAIL` | With `EMAIL_PROVIDER=resend` | unset | Recipient address for contact messages. |
+| `CONTACT_FROM_EMAIL` | With `EMAIL_PROVIDER=resend` | unset | Verified sender address for Resend. |
+| `RESEND_API_KEY` | With `EMAIL_PROVIDER=resend` | unset | Resend API key. Never log this value. |
+| `RUST_LOG` | No | `personal_website_api=info,tower_http=info` | Tracing filter. |
+
+Stub mode logs sanitized metadata only: name length, email domain, and message
+length. It does not log the contact message body.
 
 ## Deployment Plan
 
@@ -35,14 +60,13 @@ Use a free-first setup:
 
 2. **Rust backend on Cloudflare Workers when possible**
    - Best fit if the backend is small HTTP/API logic.
-   - Write the backend with Cloudflare's Rust Worker support through
-     `workers-rs`.
    - Keep API routes under a clear prefix such as `/api/*`.
    - Use Cloudflare routing so the site and API can share one domain later.
    - Point `PUBLIC_CONTACT_API_URL` at the contact endpoint.
 
-This keeps hosting free for a small personal site, avoids a sleeping backend,
-and keeps the production surface small.
+The current backend is a conventional Axum server. If it should run on
+Cloudflare Workers, port `crates/api` to `workers-rs`. Until then, deploy it as
+a normal Rust web service.
 
 Official references:
 
@@ -55,8 +79,8 @@ Official references:
 
 ## Fallback Deployment
 
-If the Rust backend needs a normal long-running server process, use a free web
-service host for the backend and keep Astro static:
+If the Rust backend stays as a normal long-running server process, use a free
+web service host for the backend and keep Astro static:
 
 1. Deploy Astro as a static frontend on Cloudflare Pages.
 2. Deploy the Rust backend as a Render free web service.
@@ -72,23 +96,67 @@ Official reference:
 - Render free services:
   https://render.com/docs/free
 
+## API Examples
+
+Health check:
+
+```sh
+curl -i http://127.0.0.1:3001/health
+```
+
+Expected response:
+
+```json
+{ "ok": true }
+```
+
+Submit a contact message:
+
+```sh
+curl -i \
+  -X POST http://127.0.0.1:3001/contact \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Ada Lovelace","email":"ada@example.com","message":"Hello from the website."}'
+```
+
+Accepted response:
+
+```json
+{ "ok": true }
+```
+
+Invalid contact response shape:
+
+```json
+{
+  "ok": false,
+  "errors": {
+    "email": ["must be a valid email address"]
+  }
+}
+```
+
 ## Structure
 
 - `src/content/posts`: MDX posts
 - `src/content/projects`: MDX projects
 - `src/pages`: static routes, RSS, and search page
 - `src/components`: small Astro components
-- `src/lib`: shared helpers and unit tests
-- `.github/workflows`: CI, CodeQL, and dependency review
+- `src/lib`: shared frontend helpers and unit tests
+- `crates/api/src/main.rs`: API entry point
+- `crates/api/src/config.rs`: environment config
+- `crates/api/src/routes.rs`: Axum router and handlers
+- `crates/api/src/contact.rs`: contact payload validation
+- `crates/api/src/email.rs`: email provider abstraction, stub, and Resend
+  implementation
+- `crates/api/src/error.rs`: JSON error responses
+- `.github/workflows`: frontend CI, Rust CI, CodeQL, and dependency review
 
-## Next Setup Steps
+## Quality Gates
 
-When adding the Rust backend:
-
-1. Create the Rust backend under `crates/api` or a separate `api/` directory.
-2. Choose the backend runtime:
-   - Cloudflare Workers for the preferred free setup.
-   - Render/Fly-style server process if the backend needs native server
-     features.
-3. Wire the deployed contact endpoint through `PUBLIC_CONTACT_API_URL`.
-4. Add backend build and deploy docs once the Rust framework/runtime is final.
+```sh
+bun run ci
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+```
