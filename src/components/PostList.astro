@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { formatDate } from "@/lib/date";
+import { sitePath } from "@/lib/paths";
+
+type Props = {
+  posts: CollectionEntry<"posts">[];
+};
+
+const { posts } = Astro.props;
+---
+
+<ol class="entry-list">
+  {
+    posts.map((post) => (
+      <li>
+        <a class="entry-row" href={sitePath(`/posts/${post.id}/`)}>
+          <span>
+            <strong>{post.data.title}</strong>
+            <small>{post.data.description}</small>
+          </span>
+          <time datetime={post.data.date.toISOString()}>
+            {formatDate(post.data.date)}
+          </time>
+        </a>
+      </li>
+    ))
+  }
+</ol>
