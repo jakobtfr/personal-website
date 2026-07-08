@@ -15,8 +15,3 @@ python3 -m http.server 8080
 - `index.html` - page content and semantic layout
 - `styles.css` - responsive visual system
 - `script.js` - small progressive enhancements
-- `.github/workflows/pages.yml` - GitHub Pages deployment
-
-## Deploy
-
-This repository is configured for GitHub Pages through GitHub Actions. After pushing to `main`, enable Pages for the repository and select **GitHub Actions** as the source if it is not already selected.
