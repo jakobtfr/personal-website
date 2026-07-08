@@ -4,7 +4,7 @@ interface Window {
   PagefindUI?: new (options: {
     element: string;
     showSubResults?: boolean;
-  }) => void;
+  }) => object;
 }
 
 interface ImportMetaEnv {
