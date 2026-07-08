@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://jakobtfr.github.io",
-  base: process.env.BASE_PATH ?? "/personal-website",
+  site: process.env.SITE_URL ?? "https://jakobfriedrich.com",
+  base: process.env.BASE_PATH ?? "/",
   integrations: [mdx(), sitemap()],
 });
