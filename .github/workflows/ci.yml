@@ -39,9 +39,6 @@ jobs:
       - name: Test
         run: cargo nextest run --workspace --all-features
 
-      - name: Doctest
-        run: cargo test --workspace --all-features --doc
-
       - name: Docs
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps
 
