@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "ci": "prettier --check . && eslint . && astro check && vitest run && astro build && pagefind --site dist"
+    "audit": "bun audit --audit-level high",
+    "ci": "prettier --check . && eslint . && astro check && vitest run && bun audit --audit-level high && astro build && pagefind --site dist"
   },
   "dependencies": {
     "@astrojs/mdx": "7.0.2",
@@ -33,6 +34,6 @@
     "prettier-plugin-astro": "0.14.1",
     "typescript": "5.9.3",
     "typescript-eslint": "8.63.0",
-    "vitest": "4.0.16"
+    "vitest": "4.1.10"
   }
 }
