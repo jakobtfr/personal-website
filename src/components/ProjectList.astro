@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+import { sitePath } from "@/lib/paths";
+
+type Props = {
+  projects: CollectionEntry<"projects">[];
+};
+
+const { projects } = Astro.props;
+---
+
+<ol class="project-list">
+  {
+    projects.map((project) => (
+      <li>
+        <article>
+          <div>
+            <p class="eyebrow">{project.data.status}</p>
+            <h2>
+              <a href={sitePath(`/projects/${project.id}/`)}>
+                {project.data.title}
+              </a>
+            </h2>
+            <p>{project.data.description}</p>
+          </div>
+          <ul class="inline-list" aria-label={`${project.data.title} stack`}>
+            {project.data.stack.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </article>
+      </li>
+    ))
+  }
+</ol>

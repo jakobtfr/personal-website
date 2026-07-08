@@ -1,0 +1,17 @@
+---
+title: "Personal website"
+description: "A static Astro site for writing, projects, search, RSS, and a small contact flow."
+date: 2026-07-08
+status: "active"
+stack: ["Astro", "TypeScript", "MDX", "Bun"]
+links:
+  - label: "Source"
+    href: "https://github.com/jakobtfr/personal-website"
+---
+
+The site is intentionally static-first. Astro renders the content, Pagefind
+builds the search index, and the contact form can connect to a tiny Rust API
+when that service is available.
+
+The useful constraint: writing and project pages should remain readable even if
+the dynamic pieces are not deployed yet.

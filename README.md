@@ -1,27 +1,37 @@
-# Personal Website
+# Jakob Friedrich Personal Website
 
-Static personal site plus a minimal Rust API for contact form submission.
+Static personal website built with Astro, TypeScript, MDX, Pagefind, and Bun,
+plus a minimal Rust API for contact form submission.
 
-## Static Site Preview
+## Commands
 
-Open `index.html` directly in a browser, or serve the folder with any static server:
-
-```bash
-python3 -m http.server 8080
+```sh
+bun install
+bun run dev
+bun run ci
 ```
-
-## Rust API
 
 Run the backend locally:
 
-```bash
-cargo run
+```sh
+cargo run -p personal-website-api
 ```
 
 By default it listens on `127.0.0.1:3001` and uses the stub email provider.
 JSON request bodies are capped at 64 KiB.
 
-### Environment
+## Environment
+
+Frontend:
+
+- `SITE_URL`: canonical origin used for sitemap and RSS. The current default is
+  `https://jakobfriedrich.com`; override it for the production domain.
+- `BASE_PATH`: optional deploy subpath. The current default is
+  `/`; set it only if the site is deployed under a subpath.
+- `PUBLIC_CONTACT_API_URL`: optional contact API endpoint. If omitted, the
+  contact form falls back to `mailto:`.
+
+Backend:
 
 | Variable | Required | Default | Notes |
 | --- | --- | --- | --- |
@@ -33,13 +43,64 @@ JSON request bodies are capped at 64 KiB.
 | `RESEND_API_KEY` | With `EMAIL_PROVIDER=resend` | unset | Resend API key. Never log this value. |
 | `RUST_LOG` | No | `personal_website_api=info,tower_http=info` | Tracing filter. |
 
-Stub mode logs sanitized metadata only: name length, email domain, and message length. It does not log the contact message body.
+Stub mode logs sanitized metadata only: name length, email domain, and message
+length. It does not log the contact message body.
 
-### API Examples
+## Deployment Plan
+
+Use a free-first setup:
+
+1. **Astro frontend on Cloudflare Pages**
+   - Best fit for the public site shell, static pages, assets, and content.
+   - Connect the GitHub repository to Cloudflare.
+   - Set the build command to `bun run build`.
+   - Set the output directory to `dist`.
+   - Set `SITE_URL` and `BASE_PATH` for the production domain.
+   - Add a custom domain later when the content is ready.
+
+2. **Rust backend on Cloudflare Workers when possible**
+   - Best fit if the backend is small HTTP/API logic.
+   - Keep API routes under a clear prefix such as `/api/*`.
+   - Use Cloudflare routing so the site and API can share one domain later.
+   - Point `PUBLIC_CONTACT_API_URL` at the contact endpoint.
+
+The current backend is a conventional Axum server. If it should run on
+Cloudflare Workers, port `crates/api` to `workers-rs`. Until then, deploy it as
+a normal Rust web service.
+
+Official references:
+
+- Astro on Cloudflare:
+  https://docs.astro.build/en/guides/deploy/cloudflare/
+- Cloudflare Pages for Astro:
+  https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/
+- Rust on Cloudflare Workers:
+  https://developers.cloudflare.com/workers/languages/rust/
+
+## Fallback Deployment
+
+If the Rust backend stays as a normal long-running server process, use a free
+web service host for the backend and keep Astro static:
+
+1. Deploy Astro as a static frontend on Cloudflare Pages.
+2. Deploy the Rust backend as a Render free web service.
+3. Configure `PUBLIC_CONTACT_API_URL` with the backend URL.
+4. Add CORS on the Rust backend for the frontend domain.
+
+Render free services are useful for prototypes and hobby projects, but they can
+sleep when idle. That is fine for a low-traffic personal site, but Cloudflare
+Workers is a cleaner default if the backend fits its runtime.
+
+Official reference:
+
+- Render free services:
+  https://render.com/docs/free
+
+## API Examples
 
 Health check:
 
-```bash
+```sh
 curl -i http://127.0.0.1:3001/health
 ```
 
@@ -51,7 +112,7 @@ Expected response:
 
 Submit a contact message:
 
-```bash
+```sh
 curl -i \
   -X POST http://127.0.0.1:3001/contact \
   -H 'Content-Type: application/json' \
@@ -75,25 +136,26 @@ Invalid contact response shape:
 }
 ```
 
-### Expected Deploy Shape
-
-Deploy the static site and API as separate services. The Astro/static site calls the API base URL from the browser, and the API is configured with `ALLOWED_ORIGIN` set to the exact site origin. For production email delivery, configure `EMAIL_PROVIDER=resend`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and `RESEND_API_KEY` in the API runtime environment.
-
 ## Structure
 
-- `index.html` - page content and semantic layout
-- `styles.css` - responsive visual system
-- `script.js` - small progressive enhancements
-- `src/main.rs` - API entry point
-- `src/config.rs` - environment config
-- `src/routes.rs` - axum router and handlers
-- `src/contact.rs` - contact payload validation
-- `src/email.rs` - email provider abstraction, stub, and Resend implementation
-- `src/error.rs` - JSON error responses
+- `src/content/posts`: MDX posts
+- `src/content/projects`: MDX projects
+- `src/pages`: static routes, RSS, and search page
+- `src/components`: small Astro components
+- `src/lib`: shared frontend helpers and unit tests
+- `crates/api/src/main.rs`: API entry point
+- `crates/api/src/config.rs`: environment config
+- `crates/api/src/routes.rs`: Axum router and handlers
+- `crates/api/src/contact.rs`: contact payload validation
+- `crates/api/src/email.rs`: email provider abstraction, stub, and Resend
+  implementation
+- `crates/api/src/error.rs`: JSON error responses
+- `.github/workflows`: frontend CI, Rust CI, CodeQL, and dependency review
 
-## Rust Quality Gates
+## Quality Gates
 
-```bash
+```sh
+bun run ci
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features

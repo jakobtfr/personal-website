@@ -1,0 +1,27 @@
+---
+import { getCollection } from "astro:content";
+
+import ProjectList from "@/components/ProjectList.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { sortByDateDesc } from "@/lib/date";
+
+const projects = sortByDateDesc(await getCollection("projects"));
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected projects and experiments by Jakob Friedrich."
+>
+  <section class="article-header">
+    <p class="eyebrow">Selected work</p>
+    <h1>Projects</h1>
+    <p class="intro">Focused tools, experiments, and implementation notes.</p>
+  </section>
+  <section class="section" aria-labelledby="all-projects-title">
+    <div class="section-heading">
+      <p class="eyebrow">Archive</p>
+      <h2 id="all-projects-title">All projects</h2>
+    </div>
+    <ProjectList projects={projects} />
+  </section>
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import { sitePath } from "@/lib/paths";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p>Copyright &copy; {year} Jakob Friedrich</p>
+  <nav aria-label="Footer">
+    <a href="https://github.com/jakobtfr" rel="me noopener noreferrer">GitHub</a
+    >
+    <a href="mailto:jatfr05@gmail.com">Email</a>
+    <a href={sitePath("/rss.xml")}>RSS</a>
+  </nav>
+</footer>
