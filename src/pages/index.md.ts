@@ -1,38 +1,25 @@
-import { getCollection } from "astro:content";
-
-import { sortByDateDesc } from "@/lib/date";
 import { markdownFooter, markdownResponse } from "@/lib/markdown";
 import { markdownPath } from "@/lib/paths";
 
-export async function GET() {
-  const posts = sortByDateDesc(
-    await getCollection("posts", ({ data }) => !data.draft),
-  ).slice(0, 10);
-  const recentPosts = posts.map(
-    (post) => `- [${post.data.title}](${markdownPath(`/posts/${post.id}/`)})`,
-  );
-
+export function GET() {
   return markdownResponse(
     [
-      "# Jakob Friedrich",
+      "# Jakob Friedrich (@jakobtfr)",
       "",
       "I build practical software around developer tools, AI-assisted workflows, and reliable web systems.",
       "",
       "## Navigation",
       "",
       `- [About](${markdownPath("/about/")})`,
-      `- [Posts](${markdownPath("/posts/")})`,
+      `- [Recent Posts](${markdownPath("/posts/")})`,
       `- [Projects](${markdownPath("/projects/")})`,
-      "",
-      "## Recent Posts",
-      "",
-      ...recentPosts,
+      `- [CV](${markdownPath("/cv/")})`,
       "",
       "## Links",
       "",
-      "- [GitHub](https://github.com/jakobtfr)",
-      "- [LinkedIn](https://www.linkedin.com/in/jakob-friedrich/)",
-      "- [Email](mailto:jakob.friedrich05@gmail.com)",
+      "- GitHub: [@jakobtfr](https://github.com/jakobtfr)",
+      "- LinkedIn: [Jakob Friedrich](https://www.linkedin.com/in/jakob-friedrich/)",
+      "- Email: jakob.friedrich05@gmail.com",
       "",
       markdownFooter(),
     ].join("\n"),

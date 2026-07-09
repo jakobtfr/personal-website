@@ -26,6 +26,6 @@ export function markdownFooter(): string {
   return [
     "---",
     "",
-    "*This is the markdown-only version of jakobfriedrich.com.*",
+    "*This is the markdown-only version of jakobfriedrich.com. Visit [jakobfriedrich.com](https://jakobfriedrich.com) for the full experience.*",
   ].join("\n");
 }

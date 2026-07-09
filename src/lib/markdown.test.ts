@@ -29,7 +29,10 @@ describe("markdownResponse", () => {
 });
 
 describe("markdownFooter", () => {
-  it("identifies the markdown-only site", () => {
+  it("identifies the markdown-only site and links to the full experience", () => {
     expect(markdownFooter()).toContain("markdown-only version");
+    expect(markdownFooter()).toContain(
+      "[jakobfriedrich.com](https://jakobfriedrich.com)",
+    );
   });
 });
