@@ -1,30 +1,253 @@
 ---
-import { isActivePath, sitePath } from "@/lib/paths";
-
-const navItems = [
-  { href: "/", label: "Home" },
-  { href: "/posts/", label: "Posts" },
-  { href: "/projects/", label: "Projects" },
-  { href: "/about/", label: "About" },
-  { href: "/cv/", label: "CV" },
-  { href: "/search/", label: "Search" },
-];
+import { sitePath } from "@/lib/paths";
 ---
 
 <header class="site-header" aria-label="Primary navigation">
-  <a class="brand" href={sitePath("/")} aria-label="Jakob Friedrich home">
-    <span aria-hidden="true">JF</span>
-  </a>
-  <nav class="site-nav" aria-label="Site">
-    {
-      navItems.map((item) => (
-        <a
-          href={sitePath(item.href)}
-          data-active={isActivePath(Astro.url.pathname, item.href)}
-        >
-          {item.label}
-        </a>
-      ))
-    }
-  </nav>
+  <div class="header-bar">
+    <a class="brand" href={sitePath("/")}>Jakob Friedrich</a>
+    <nav class="site-nav" aria-label="Site">
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+        data-menu-toggle
+      >
+        <svg class="menu-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M4 6h16"></path>
+          <path d="M7 12h13"></path>
+          <path d="M10 18h10"></path>
+        </svg>
+        <svg class="close-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="m18 6-12 12"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+      <ul id="menu-items" data-menu-items>
+        <li><a href={sitePath("/posts/")}>Posts</a></li>
+        <li><a href={sitePath("/about/")}>About</a></li>
+        <li>
+          <a class="icon-link" href={sitePath("/search/")} aria-label="Search">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0"></path>
+              <path d="m21 21-6-6"></path>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <button
+            class="theme-toggle"
+            type="button"
+            aria-label="Toggle light and dark mode"
+            title="Toggle light and dark mode"
+            data-theme-toggle
+          >
+            <svg class="moon-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M12 3h.393a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 12 3Z"
+              ></path>
+            </svg>
+            <svg class="sun-icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M14.828 14.828a4 4 0 1 0-5.656-5.656a4 4 0 0 0 5.656 5.656Z"
+              ></path>
+              <path d="m6.343 17.657-1.414 1.414"></path>
+              <path d="m6.343 6.343-1.414-1.414"></path>
+              <path d="m17.657 6.343 1.414-1.414"></path>
+              <path d="m17.657 17.657 1.414 1.414"></path>
+              <path d="M4 12H2"></path>
+              <path d="M12 4V2"></path>
+              <path d="M20 12h2"></path>
+              <path d="M12 20v2"></path>
+            </svg>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <hr class="site-rule" aria-hidden="true" />
 </header>
+
+<style>
+  .site-header {
+    width: min(100%, var(--shell));
+    margin-inline: auto;
+  }
+
+  .header-bar {
+    display: flex;
+    min-height: 5.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .brand {
+    color: var(--foreground);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: 0.25rem 0.5rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .icon-link,
+  .theme-toggle,
+  .menu-toggle {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-link {
+    padding: 0.25rem;
+  }
+
+  .icon-link svg,
+  .theme-toggle svg,
+  .menu-toggle svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  .theme-toggle,
+  .menu-toggle {
+    position: relative;
+    padding: 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover,
+  .menu-toggle:hover {
+    color: var(--accent);
+  }
+
+  .theme-toggle svg {
+    position: absolute;
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+
+  :global(:root[data-theme="dark"]) .moon-icon,
+  :global(:root[data-theme="light"]) .sun-icon {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.55);
+  }
+
+  :global(:root[data-theme="dark"]) .sun-icon,
+  :global(:root[data-theme="light"]) .moon-icon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .close-icon {
+    display: none;
+  }
+
+  @media (max-width: 39.99rem) {
+    .header-bar {
+      position: relative;
+      min-height: 4.5rem;
+      align-items: flex-start;
+      padding-block: 1rem;
+    }
+
+    .brand {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+    }
+
+    .site-nav {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: flex;
+      margin-left: auto;
+    }
+
+    .site-nav ul {
+      display: none;
+      width: 11rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin: 3rem auto 0;
+    }
+
+    .site-nav ul[data-open="true"] {
+      display: grid;
+    }
+
+    .site-nav li:nth-child(-n + 2) {
+      grid-column: 1 / -1;
+    }
+
+    .site-nav a {
+      padding: 0.75rem 1rem;
+      text-align: center;
+    }
+
+    .site-nav li:nth-last-child(-n + 2) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-icon {
+      display: none;
+    }
+
+    .menu-toggle[aria-expanded="true"] .close-icon {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  const menuToggle = document.querySelector<HTMLButtonElement>(
+    "[data-menu-toggle]",
+  );
+  const menuItems =
+    document.querySelector<HTMLUListElement>("[data-menu-items]");
+
+  menuToggle?.addEventListener("click", () => {
+    const open = menuToggle.getAttribute("aria-expanded") === "true";
+    menuToggle.setAttribute("aria-expanded", String(!open));
+    menuToggle.setAttribute("aria-label", open ? "Open menu" : "Close menu");
+    menuItems?.setAttribute("data-open", String(!open));
+  });
+</script>

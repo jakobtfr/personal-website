@@ -1,97 +1,65 @@
 ---
 import { getCollection } from "astro:content";
 
-import ContactForm from "@/components/ContactForm.astro";
 import PostList from "@/components/PostList.astro";
-import ProjectList from "@/components/ProjectList.astro";
+import SocialLinks from "@/components/SocialLinks.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { sortByDateDesc } from "@/lib/date";
 import { sitePath } from "@/lib/paths";
 
 const posts = sortByDateDesc(
   await getCollection("posts", ({ data }) => !data.draft),
-).slice(0, 3);
-const projects = sortByDateDesc(await getCollection("projects")).slice(0, 3);
+).slice(0, 10);
 ---
 
-<BaseLayout>
-  <section class="hero" aria-labelledby="hero-title">
-    <div>
-      <p class="eyebrow">Software engineer</p>
-      <h1 id="hero-title">Small systems, sharp tools, useful writing.</h1>
-      <p class="intro">
-        I build practical software around developer tools, AI-assisted
-        workflows, and reliable web systems. This is a compact home for
-        projects, notes, and experiments worth revisiting.
-      </p>
-    </div>
-    <ul class="hero-links" aria-label="Primary links">
-      <li><a href={sitePath("/projects/")}>View projects</a></li>
-      <li><a href={sitePath("/posts/")}>Read posts</a></li>
-      <li><a href={sitePath("/about/")}>About</a></li>
-      <li><a href={sitePath("/rss.xml")}>RSS</a></li>
-    </ul>
-  </section>
-
-  <section class="section" aria-labelledby="current-title">
-    <div class="section-heading">
-      <p class="eyebrow">Current focus</p>
-      <h2 id="current-title">What I am paying attention to.</h2>
-    </div>
-    <div class="note-grid">
-      <section>
-        <h3>Agentic software</h3>
+<BaseLayout
+  description="Jakob Friedrich builds practical developer tools, AI-assisted workflows, and reliable web systems."
+>
+  <section class="home-hero" aria-labelledby="hero-title">
+    <div class="home-intro">
+      <a
+        class="home-avatar-link"
+        href={sitePath("/about/")}
+        aria-label="About Jakob Friedrich"
+      >
+        <img
+          class="home-avatar"
+          src={sitePath("/avatar.png")}
+          width="160"
+          height="160"
+          alt="Jakob Friedrich"
+        />
+      </a>
+      <div class="home-copy">
+        <div class="home-title">
+          <h1 id="hero-title">Hi, I'm Jakob.</h1>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 19a1 1 0 1 0 0-2a1 1 0 0 0 0 2"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+          </svg>
+        </div>
         <p>
-          Interfaces, review loops, and constraints that make AI-assisted work
-          inspectable.
+          I build practical software around developer tools, AI-assisted
+          workflows, and reliable web systems.
         </p>
-      </section>
-      <section>
-        <h3>Reliable services</h3>
-        <p>
-          Small APIs, deployment hygiene, and feedback loops that keep systems
-          understandable.
-        </p>
-      </section>
-      <section>
-        <h3>Personal tooling</h3>
-        <p>
-          Local-first utilities and workflows that remove friction without
-          hiding the machinery.
-        </p>
-      </section>
+        <SocialLinks label="Home social links" />
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="projects-title">
-    <div class="section-heading">
-      <p class="eyebrow">Selected work</p>
-      <h2 id="projects-title">Projects</h2>
-      <p>
-        Small, concrete things. Some are finished, some are live experiments.
-      </p>
-    </div>
-    <ProjectList projects={projects} />
+  <hr class="site-rule" aria-hidden="true" />
+
+  <section class="recent-posts" aria-label="Recent posts">
+    <PostList posts={posts} headingLevel={2} />
   </section>
 
-  <section class="section" aria-labelledby="writing-title">
-    <div class="section-heading">
-      <p class="eyebrow">Latest writing</p>
-      <h2 id="writing-title">Notes</h2>
-      <p>Short technical writing and longer notes as they become useful.</p>
-    </div>
-    <PostList posts={posts} />
-  </section>
-
-  <section class="section" aria-labelledby="contact-title">
-    <div class="section-heading">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title">Send a precise note.</h2>
-      <p>
-        The form is ready to connect to the Rust contact API. Without an API
-        URL, it falls back to email.
-      </p>
-    </div>
-    <ContactForm />
-  </section>
+  <a class="all-posts" href={sitePath("/posts/")}>
+    <span>All Posts</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M5 12h14"></path>
+      <path d="m13 18 6-6"></path>
+      <path d="m13 6 6 6"></path>
+    </svg>
+  </a>
 </BaseLayout>
