@@ -2,64 +2,102 @@
 
 Static personal website built with Astro, TypeScript, MDX, and Bun.
 
-## Commands
+## Live Site
+
+- Production: https://personal-website-git.pages.dev
+- Hosting: Cloudflare Pages
+- Source: `jakobtfr/personal-website`
+- Production branch: `main`
+
+Cloudflare builds and deploys the site automatically after changes are merged
+to `main`. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the deployment runbook,
+custom-domain plan, and pending work.
+
+## Requirements
+
+- [Bun](https://bun.sh/) 1.3.14 or newer
+
+## Local Development
 
 ```sh
 bun install
 bun run dev
-bun run ci
 ```
+
+Astro prints the local URL when the development server starts.
+
+Useful commands:
+
+| Command | Purpose |
+| --- | --- |
+| `bun run dev` | Start the Astro development server |
+| `bun run build` | Build the static site into `dist/` |
+| `bun run preview` | Preview the production build locally |
+| `bun run check` | Run Astro and TypeScript diagnostics |
+| `bun run test` | Run unit tests |
+| `bun run format:check` | Check formatting and lint rules |
+| `bun run format` | Apply Biome formatting fixes |
+| `bun run audit` | Check dependencies for high-severity vulnerabilities |
+| `bun run ci` | Run the complete local quality gate |
 
 ## Environment
 
-- `SITE_URL`: canonical origin used for sitemap. The current default is
-  `https://jakobfriedrich.com`; override it for the production domain.
-- `BASE_PATH`: optional deploy subpath. The current default is
-  `/`; set it only if the site is deployed under a subpath.
-- `PUBLIC_MARKDOWN_HOST`: hostname that should redirect each HTML route to its
-  markdown equivalent. The default is `jakobfriedrich.md`.
+The site builds without a local `.env` file. These variables customize
+production output:
 
-## Markdown Domain
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SITE_URL` | `https://jakobfriedrich.com` | Canonical origin used by Astro and the sitemap |
+| `BASE_PATH` | `/` | Deployment subpath; keep `/` for domain-root deployments |
+| `PUBLIC_MARKDOWN_HOST` | `jakobfriedrich.md` | Hostname that redirects HTML routes to their Markdown equivalents |
 
-Point `jakobfriedrich.md` and `www.jakobfriedrich.md` at the same deployment as
-the main site. Requests on that hostname redirect in the browser:
+Example production build:
 
-- `/` to `/index.md`
-- `/about/` to `/about.md`
-- `/posts/example/` to `/posts/example.md`
+```sh
+SITE_URL=https://personal-website-git.pages.dev \
+BASE_PATH=/ \
+PUBLIC_MARKDOWN_HOST=jakobfriedrich.md \
+bun run build
+```
 
-The generated `.md` routes respond with `text/markdown` and render inline.
+## Content
 
-## Deployment Plan
+Posts and projects are MDX content collections:
 
-Use a free-first setup:
+- Add posts under `src/content/posts/`.
+- Add projects under `src/content/projects/`.
+- Follow the schemas in `src/content.config.ts`.
+- Set `draft: true` on a post to keep it out of published indexes.
 
-1. **Astro frontend on Cloudflare Pages**
-   - Best fit for the public site shell, static pages, assets, and content.
-   - Connect the GitHub repository to Cloudflare.
-   - Set the build command to `bun run build`.
-   - Set the output directory to `dist`.
-   - Set `SITE_URL` and `BASE_PATH` for the production domain.
-   - Add a custom domain later when the content is ready.
+The site generates both HTML and Markdown routes. Examples:
 
-Official references:
+| HTML | Markdown |
+| --- | --- |
+| `/` | `/index.md` |
+| `/about/` | `/about.md` |
+| `/posts/example/` | `/posts/example.md` |
 
-- Astro on Cloudflare:
-  https://docs.astro.build/en/guides/deploy/cloudflare/
-- Cloudflare Pages for Astro:
-  https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/
+Markdown responses use `text/markdown` and render inline. When the site is
+visited through `PUBLIC_MARKDOWN_HOST` or its `www` subdomain, HTML routes
+redirect in the browser to the corresponding `.md` route.
 
 ## Structure
 
 - `src/content/posts`: MDX posts
 - `src/content/projects`: MDX projects
-- `src/pages`: static routes
-- `src/components`: small Astro components
-- `src/lib`: shared frontend helpers and unit tests
-- `.github/workflows`: frontend CI, CodeQL, and dependency review
+- `src/pages`: HTML and Markdown routes
+- `src/layouts`: shared page and article layouts
+- `src/components`: reusable Astro components
+- `src/lib`: shared helpers and unit tests
+- `public`: static assets and Cloudflare `_headers`
+- `.github/workflows`: CI, CodeQL, and dependency review
 
 ## Quality Gates
+
+Run the same checks used by CI before merging:
 
 ```sh
 bun run ci
 ```
+
+GitHub Actions runs these checks on pull requests and pushes to `main`.
