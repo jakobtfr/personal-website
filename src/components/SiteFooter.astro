@@ -1,15 +1,45 @@
 ---
-import { sitePath } from "@/lib/paths";
-
-const year = new Date().getFullYear();
+import SocialLinks from "./SocialLinks.astro";
 ---
 
 <footer class="site-footer">
-  <p>Copyright &copy; {year} Jakob Friedrich</p>
-  <nav aria-label="Footer">
-    <a href="https://github.com/jakobtfr" rel="me noopener noreferrer">GitHub</a
+  <hr class="site-rule" aria-hidden="true" />
+  <div class="footer-content">
+    <SocialLinks label="Footer social links" />
+    <a
+      href="https://github.com/jakobtfr/personal-website"
+      rel="noopener noreferrer"
     >
-    <a href="mailto:jatfr05@gmail.com">Email</a>
-    <a href={sitePath("/rss.xml")}>RSS</a>
-  </nav>
+      Source code on GitHub
+    </a>
+  </div>
 </footer>
+
+<style>
+  .site-footer {
+    width: min(100%, var(--shell));
+    margin: auto auto 0;
+  }
+
+  .footer-content {
+    display: flex;
+    min-height: 4.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    flex-direction: row-reverse;
+    font-size: 0.875rem;
+  }
+
+  .footer-content > a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 39.99rem) {
+    .footer-content {
+      padding-block: 1.5rem;
+      flex-direction: column;
+    }
+  }
+</style>

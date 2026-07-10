@@ -14,16 +14,11 @@ const posts = sortByDateDesc(
   title="Posts"
   description="Technical writing and notes by Jakob Friedrich."
 >
-  <section class="article-header">
-    <p class="eyebrow">Writing</p>
+  <section class="page-header">
     <h1>Posts</h1>
     <p class="intro">Notes on software, tools, and small systems.</p>
   </section>
-  <section class="section" aria-labelledby="all-posts-title">
-    <div class="section-heading">
-      <p class="eyebrow">Archive</p>
-      <h2 id="all-posts-title">All posts</h2>
-    </div>
-    <PostList posts={posts} />
+  <section class="recent-posts" aria-label="All posts">
+    <PostList posts={posts} headingLevel={2} />
   </section>
 </BaseLayout>
