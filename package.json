@@ -13,6 +13,7 @@
     "format:check": "biome check .",
     "test": "vitest run",
     "audit": "bun audit --audit-level high",
+    "verify:pages": "bun scripts/verify-pages-build.mjs",
     "ci": "biome ci . && astro check && vitest run && bun audit --audit-level high && astro build"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 const WORDS_PER_MINUTE = 200;
+const FULL_SITE_URL = "https://jakobtfr.github.io/personal-website/";
 
 export function readingTime(markdown: string): number {
   const words = markdown
@@ -26,6 +27,6 @@ export function markdownFooter(): string {
   return [
     "---",
     "",
-    "*This is the markdown-only version of jakobfriedrich.com. Visit [jakobfriedrich.com](https://jakobfriedrich.com) for the full experience.*",
+    `*This is the markdown-only version. Visit the [full website](${FULL_SITE_URL}) for the complete experience.*`,
   ].join("\n");
 }

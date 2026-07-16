@@ -32,7 +32,7 @@ describe("markdownFooter", () => {
   it("identifies the markdown-only site and links to the full experience", () => {
     expect(markdownFooter()).toContain("markdown-only version");
     expect(markdownFooter()).toContain(
-      "[jakobfriedrich.com](https://jakobfriedrich.com)",
+      "[full website](https://jakobtfr.github.io/personal-website/)",
     );
   });
 });

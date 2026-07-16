@@ -4,14 +4,14 @@ Static personal website built with Astro, TypeScript, MDX, and Bun.
 
 ## Live Site
 
-- Production: https://personal-website-git.pages.dev
-- Hosting: Cloudflare Pages
+- Production: https://jakobtfr.github.io/personal-website/
+- Hosting: GitHub Pages
 - Source: `jakobtfr/personal-website`
 - Production branch: `main`
 
-Cloudflare builds and deploys the site automatically after changes are merged
-to `main`. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the deployment runbook,
-custom-domain plan, and pending work.
+GitHub Actions builds and deploys the site automatically after changes are
+merged to `main`. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the deployment
+runbook, rollback procedure, migration status, and custom-domain constraints.
 
 ## Requirements
 
@@ -38,6 +38,7 @@ Useful commands:
 | `bun run format:check` | Check formatting and lint rules |
 | `bun run format` | Apply Biome formatting fixes |
 | `bun run audit` | Check dependencies for high-severity vulnerabilities |
+| `bun run verify:pages` | Verify a GitHub Pages-configured build artifact |
 | `bun run ci` | Run the complete local quality gate |
 
 ## Environment
@@ -48,14 +49,22 @@ production output:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `SITE_URL` | `https://jakobfriedrich.com` | Canonical origin used by Astro and the sitemap |
-| `BASE_PATH` | `/` | Deployment subpath; keep `/` for domain-root deployments |
+| `BASE_PATH` | `/` | Deployment subpath |
 | `PUBLIC_MARKDOWN_HOST` | `jakobfriedrich.md` | Hostname that redirects HTML routes to their Markdown equivalents |
 
-Example production build:
+The GitHub Pages workflow uses:
 
 ```sh
-SITE_URL=https://personal-website-git.pages.dev \
-BASE_PATH=/ \
+SITE_URL=https://jakobtfr.github.io
+BASE_PATH=/personal-website
+PUBLIC_MARKDOWN_HOST=jakobfriedrich.md
+```
+
+To reproduce the production build locally:
+
+```sh
+SITE_URL=https://jakobtfr.github.io \
+BASE_PATH=/personal-website \
 PUBLIC_MARKDOWN_HOST=jakobfriedrich.md \
 bun run build
 ```
@@ -69,17 +78,17 @@ Posts and projects are MDX content collections:
 - Follow the schemas in `src/content.config.ts`.
 - Set `draft: true` on a post to keep it out of published indexes.
 
-The site generates both HTML and Markdown routes. Examples:
+The site generates both HTML and Markdown routes. On GitHub Pages, examples
+include:
 
 | HTML | Markdown |
 | --- | --- |
-| `/` | `/index.md` |
-| `/about/` | `/about.md` |
-| `/posts/example/` | `/posts/example.md` |
+| `/personal-website/` | `/personal-website/index.md` |
+| `/personal-website/about/` | `/personal-website/about.md` |
+| `/personal-website/posts/example/` | `/personal-website/posts/example.md` |
 
-Markdown responses use `text/markdown` and render inline. When the site is
-visited through `PUBLIC_MARKDOWN_HOST` or its `www` subdomain, HTML routes
-redirect in the browser to the corresponding `.md` route.
+Markdown files are static Pages assets. GitHub Pages controls their response
+headers; unlike Cloudflare Pages, this repository cannot define custom headers.
 
 ## Structure
 
@@ -89,8 +98,8 @@ redirect in the browser to the corresponding `.md` route.
 - `src/layouts`: shared page and article layouts
 - `src/components`: reusable Astro components
 - `src/lib`: shared helpers and unit tests
-- `public`: static assets and Cloudflare `_headers`
-- `.github/workflows`: CI, CodeQL, and dependency review
+- `public`: static assets
+- `.github/workflows`: CI, security checks, and GitHub Pages deployment
 
 ## Quality Gates
 
